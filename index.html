@@ -33,7 +33,20 @@ button:hover{border-color:var(--or)}:focus-visible{outline:3px solid #2f7de1;out
 .sign .big{font-size:clamp(30px,7vw,60px);font-weight:700;line-height:1.2;padding:22px 12px 0}.sign p{padding:0 12px 16px}
 .sign .bar{background:var(--dk);color:#fff;display:flex;justify-content:space-between;gap:12px;padding:4px 10px}.sign .bar button{border:0;font-size:14px}
 </style>
-<header class="top band"><div class="in"><h1>소리로 시작하는 일본어</h1><p>글자는 나중에. 듣고, 따라 하고, 바꿔 말하면서 16개 역을 지나면 짧은 대화가 됩니다.</p>
+<style>
+.top .in{position:relative}.acct{position:absolute;top:0;right:0;background:#fff;border:2px solid var(--dk);color:var(--dk);font-weight:700;font-size:14px;min-height:38px;padding:4px 14px;border-radius:999px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top h1{padding-right:120px}
+dialog{border:0;border-radius:14px;padding:0;width:min(400px,calc(100vw - 32px));background:var(--bg);color:var(--ink);box-shadow:0 20px 50px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(23,33,43,.5)}
+.dlg{position:relative;padding:22px 20px 18px}.dlg h2{margin-bottom:6px}.dlg>p{color:var(--mute);font-size:14px;margin-bottom:14px}
+.tabs{display:flex;gap:6px;margin-bottom:6px}.tabs button{flex:1}.tabs [aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dlg label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}.dlg label small{font-weight:400;color:var(--mute)}
+.dlg input{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.dlg .go{width:100%;margin-top:16px}.dlg .err{color:#b3261e;font-size:14px;min-height:1.4em;margin-top:8px}
+.dlg .x{position:absolute;top:8px;right:8px;border:0;font-size:22px;min-height:40px;width:40px;padding:0}
+.dlg .me{font-size:18px;font-weight:700;margin:4px 0}.dlg .me small{font-weight:400;color:var(--mute)}
+</style>
+<header class="top band"><div class="in"><button class="acct" id="acct" hidden>로그인</button><h1>소리로 시작하는 일본어</h1><p>글자는 나중에. 듣고, 따라 하고, 바꿔 말하면서 16개 역을 지나면 짧은 대화가 됩니다.</p>
 <nav class="route" id="route" aria-label="단원"></nav>
 <div class="sign"><div class="big" lang="ja" id="sj"></div><p id="sk"></p><div class="bar"><button id="prev">← 이전 역</button><button id="next">다음 역 →</button></div></div></div></header>
 <style>
@@ -49,6 +62,7 @@ button:hover{border-color:var(--or)}:focus-visible{outline:3px solid #2f7de1;out
 .kana{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.kana button{padding:6px 0;line-height:1.2}.kana b{font-size:24px;display:block}.kana span{font-size:14px;color:var(--mute)}
 summary{cursor:pointer;font-size:20px;font-weight:700;padding:12px 0}.warn{background:#ffe14d;color:#17212b;padding:10px 14px;border-radius:8px;margin-bottom:12px}
 </style>
+<dialog id="dlg" aria-labelledby="dt"><div class="dlg" id="dbody"></div></dialog>
 <main class="band"><div class="in">
 <p class="warn" id="warn" hidden>이 기기에서 일본어 음성을 찾지 못했어요. 기기 설정의 음성(TTS)에서 일본어를 추가하거나 Chrome, Safari에서 열어 보세요.</p>
 <section class="step"><h2>1. 듣고 따라 하기</h2><p>문장을 눌러 듣고 세 번씩 소리 내어 따라 하세요. 한글 발음은 비슷한 소리일 뿐이니 귀를 믿으세요.</p>
@@ -148,7 +162,7 @@ const $=i=>document.getElementById(i),P=s=>s.split('|'),kana=r=>(' '+r).replace(
 let cur=0,done=[],dr=null,qz=null,run=0,slow=true,kat=false;
 try{done=JSON.parse(localStorage.getItem('jp-done')||'[]');cur=+localStorage.getItem('jp-cur')||0}catch(e){}
 if(!L[cur])cur=0;if(!Array.isArray(done))done=[];
-const save=()=>{try{localStorage.setItem('jp-done',JSON.stringify(done));localStorage.setItem('jp-cur',cur)}catch(e){}};
+const save=()=>{try{localStorage.setItem('jp-done',JSON.stringify(done));localStorage.setItem('jp-cur',cur)}catch(e){};if(window.SJ)SJ.push(done,cur)};
 const syn=window.speechSynthesis;let voice=null;
 const pick=()=>{const v=syn?syn.getVoices():[];voice=v.find(x=>/^ja/i.test(x.lang))||null;$('warn').hidden=!!voice||(!!syn&&!v.length)};
 pick();if(syn&&syn.addEventListener)syn.addEventListener('voiceschanged',pick);
@@ -185,5 +199,55 @@ const G='あいうえおかきくけこさしすせそたちつてとなにぬ�
 const grid=()=>{$('kana').innerHTML=[...G].map(c=>c===' '?'<i></i>':`<button data-k="${c}"><b lang="ja">${kat?String.fromCharCode(c.charCodeAt(0)+96):c}</b><span>${c==='ん'?'ㄴ/ㅁ/ㅇ':M[c]}</span></button>`).join('');$('kt').textContent=kat?'히라가나로 바꾸기':'가타카나로 바꾸기'};
 $('kt').onclick=()=>{kat=!kat;grid()};$('kana').onclick=e=>{const b=e.target.closest('button');if(b)one(b.dataset.k)};
 grid();show(cur);
+// 계정 연결용: 서버 진도를 합치고 현재 진도를 알려준다
+window.SJapply=(d,c)=>{done=[...new Set([...done,...d])].filter(x=>L[x]).sort((a,b)=>a-b);if(L[c])cur=c;show(cur);return{done,cur}};
+window.SJlocal=()=>({done,cur});
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+{
+// 계정: 공용 Supabase, sj_ 테이블. 로그인은 영문 아이디 + 비밀번호(이메일은 아이디에서 계산, DB sj_login_email 과 같은 식)
+const URL='https://grxmlgapajpwowoztuwl.supabase.co',KEY='sb_publishable_wZsJ8hyoKVxVBb6Pi-JnfA_IXPMfRTj';
+const $=i=>document.getElementById(i),acct=$('acct'),dlg=$('dlg'),body=$('dbody'),esc=t=>String(t).replace(/[<>&"]/g,c=>'&#'+c.charCodeAt(0)+';');
+if(window.supabase&&supabase.createClient){
+const sb=supabase.createClient(URL,KEY,{auth:{storageKey:'sori-japanese-auth'}});
+let me=null,timer=null;
+async function loginEmail(h){const x=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(h.trim().toLowerCase()));return'sj-'+[...new Uint8Array(x)].map(v=>v.toString(16).padStart(2,'0')).join('').slice(0,32)+'@sori.local'}
+const ERR={bad_id:'아이디는 영문으로 시작하는 영문·숫자 3~16자예요.',bad_input:'닉네임(1~16자)과 비밀번호(6자 이상)를 확인해 주세요.',taken:'이미 있는 아이디예요.',busy:'오늘 가입이 많아요. 내일 다시 해 주세요.'};
+const msg=e=>{const m=String(e&&e.message||e);for(const k in ERR)if(m.includes(k))return ERR[k];if(/Invalid login/i.test(m))return'아이디나 비밀번호가 맞지 않아요.';if(/sj_|schema cache|does not exist|Could not find/i.test(m))return'계정 기능을 준비 중이에요. 조금만 기다려 주세요.';return'연결이 안 돼요. 잠시 뒤 다시 해 주세요.'};
+window.SJ={push(d,c){if(!me)return;clearTimeout(timer);timer=setTimeout(async()=>{const{error}=await sb.from('sj_profiles').update({done:d,cur:c,updated_at:new Date().toISOString()}).eq('id',me.id);if(error)console.warn(error)},600)}};
+const out=()=>{me=null;acct.textContent='로그인'};
+async function load(user){
+ if(!user||!/@sori\.local$/.test(user.email||''))return out();
+ const{data,error}=await sb.from('sj_profiles').select('handle,nick,done,cur').eq('id',user.id).maybeSingle();
+ if(error||!data)return out();
+ me={id:user.id,handle:data.handle,nick:data.nick};acct.textContent=data.nick+' 님';
+ const r=SJapply(data.done||[],(data.done||[]).length?data.cur:SJlocal().cur);SJ.push(r.done,r.cur)}
+function form(mode){
+ const up=mode==='up';
+ body.innerHTML=`<button class="x" aria-label="닫기" id="dx">×</button><h2 id="dt">${up?'계정 만들기':'로그인'}</h2><p>로그인하면 공부한 역(진도)이 저장돼서 다른 기기에서도 이어서 할 수 있어요.</p>
+<div class="tabs"><button type="button" aria-selected="${!up}" id="tin">로그인</button><button type="button" aria-selected="${up}" id="tup">가입하기</button></div>
+<form id="df"><label for="fi">아이디 <small>영문·숫자 3~16자</small></label><input id="fi" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="16">
+${up?'<label for="fn">닉네임</label><input id="fn" required maxlength="16" autocomplete="nickname">':''}
+<label for="fp">비밀번호 ${up?'<small>6자 이상</small>':''}</label><input id="fp" type="password" autocomplete="${up?'new-password':'current-password'}" required minlength="${up?6:1}">
+<button class="go" id="fs">${up?'가입하고 시작하기':'로그인'}</button><p class="err" id="fe" role="alert"></p></form>`;
+ $('dx').onclick=()=>dlg.close();$('tin').onclick=()=>form('in');$('tup').onclick=()=>form('up');
+ $('df').onsubmit=async e=>{e.preventDefault();const id=$('fi').value.trim().toLowerCase(),pw=$('fp').value,b=$('fs');b.disabled=true;$('fe').textContent='';
+  try{
+   if(up){const{error}=await sb.rpc('sj_register',{p_login:id,p_password:pw,p_nick:$('fn').value.trim()});if(error)throw error}
+   const{data,error}=await sb.auth.signInWithPassword({email:await loginEmail(id),password:pw});if(error)throw error;
+   await load(data.user);dlg.close()
+  }catch(err){$('fe').textContent=msg(err)}finally{b.disabled=false}};
+ setTimeout(()=>$('fi').focus(),0)}
+function info(){
+ body.innerHTML=`<button class="x" aria-label="닫기" id="dx">×</button><h2 id="dt">내 계정</h2><p class="me">${esc(me.nick)} <small>@${esc(me.handle)}</small></p>
+<p>진도가 자동으로 저장되고 있어요. 지금까지 ${SJlocal().done.length}개 역을 완료했어요.</p><button id="lo" style="width:100%">로그아웃</button>`;
+ $('dx').onclick=()=>dlg.close();$('lo').onclick=async()=>{await sb.auth.signOut();out();dlg.close()}}
+acct.onclick=()=>{me?info():form('in');dlg.showModal()};
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+acct.hidden=false;
+sb.auth.getSession().then(({data})=>load(data.session&&data.session.user));
+}
 }
 </script></body></html>
