@@ -1,5 +1,5 @@
 -- 소리로 시작하는 일본어: 계정 + 진도 저장
--- 공용 Supabase 프로젝트(grxmlgapajpwowoztuwl). 이 앱의 테이블·함수는 sj_ 접두사만 쓴다.
+-- Supabase 프로젝트(trlevubarlyqcaydmiuh). 이 앱의 테이블·함수는 sj_ 접두사만 쓴다.
 -- 로그인은 영문 아이디 + 비밀번호. 공용 프로젝트는 메일 인증이 켜져 있어 이메일 가입을 못 하므로
 -- sj_register 가 auth.users 를 직접 만들고, 로그인 이메일은 아이디에서 계산한다(index.html 의 loginEmail 과 같은 식).
 -- Supabase 대시보드 → SQL Editor 에 이 파일 전체를 붙여 넣고 Run.
