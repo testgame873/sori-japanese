@@ -207,6 +207,7 @@ grid();show(cur);
 // 계정 연결용: 서버 진도를 합치고 현재 진도를 알려준다
 window.SJapply=(d,c)=>{done=[...new Set([...done,...d])].filter(x=>L[x]).sort((a,b)=>a-b);if(L[c])cur=c;show(cur);return{done,cur}};
 window.SJlocal=()=>({done,cur});
+window.SJreset=()=>{done=[];cur=0;save();show(0)};
 }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -247,7 +248,9 @@ ${up?'<label for="fn">닉네임</label><input id="fn" required maxlength="16" au
  setTimeout(()=>$('fi').focus(),0)}
 function info(){
  body.innerHTML=`<button class="x" aria-label="닫기" id="dx">×</button><h2 id="dt">내 계정</h2><p class="me">${esc(me.nick)} <small>@${esc(me.handle)}</small></p>
-<p>진도가 자동으로 저장되고 있어요. 지금까지 ${SJlocal().done.length}개 역을 완료했어요.</p><button id="lo" style="width:100%">로그아웃</button>`;
+<p id="cnt">진도가 자동으로 저장되고 있어요. 지금까지 ${SJlocal().done.length}개 역을 완료했어요.</p><button id="rs" style="width:100%;margin-bottom:8px">진도 처음부터 다시 하기</button><p class="err" id="rsm" role="status" style="color:var(--mute)"></p><button id="lo" style="width:100%">로그아웃</button>`;
+ let sure=false;$('rs').onclick=()=>{if(!sure){sure=true;$('rs').textContent='정말 지울까요? 한 번 더 누르면 지워져요';$('rs').style.borderColor='#b3261e';return}
+  SJreset();$('rs').textContent='진도 처음부터 다시 하기';$('rs').style.borderColor='';sure=false;$('rsm').textContent='완료 기록을 모두 지웠어요. 1과부터 시작해요.';$('cnt').textContent='진도가 자동으로 저장되고 있어요. 지금까지 0개 역을 완료했어요.'};
  $('dx').onclick=()=>dlg.close();$('lo').onclick=async()=>{await sb.auth.signOut();out();dlg.close()}}
 acct.onclick=()=>{me?info():form('in');dlg.showModal()};
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
